@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "grok-pr-architect"
+version = "0.1.0"
+description = "AI-powered Pull Request Architect, Security Reviewer & Changelog Generator powered by xAI Grok"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "tot730158-dotcom", email = "tot730158@gmail.com" }]
+keywords = ["xai", "grok", "code-review", "github-actions", "developer-tools", "changelog"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.optional-dependencies]
+httpx = ["httpx>=0.27"]
+openai = ["openai>=1.30"]
+
+[project.scripts]
+grok-pr = "grok_pr_architect.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/tot730158-dotcom/grok-pr-architect"
+Repository = "https://github.com/tot730158-dotcom/grok-pr-architect"
+Issues = "https://github.com/tot730158-dotcom/grok-pr-architect/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
