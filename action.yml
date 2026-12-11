@@ -1,0 +1,76 @@
+name: "Grok PR Architect"
+description: "AI-powered PR review, security audit and walkthrough powered by xAI Grok"
+author: "tot730158-dotcom"
+branding:
+  icon: "git-pull-request"
+  color: "purple"
+
+inputs:
+  api-key:
+    description: "xAI API key (store as the XAI_API_KEY secret). Omit to run in --mock mode."
+    required: false
+    default: ""
+  model:
+    description: "xAI model to use (grok-3-mini for fast triage, grok-3 for deep review)"
+    required: false
+    default: "grok-3-mini"
+  base-ref:
+    description: "Base ref to diff against (defaults to the PR base branch)"
+    required: false
+    default: ""
+  comment:
+    description: "Post the review as a PR comment when a token is available (true/false)"
+    required: false
+    default: "true"
+  github-token:
+    description: "Token used to comment on the PR"
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install grok-pr-architect
+      shell: bash
+      run: pip install "${{ github.action_path }}"
+
+    - name: Run Grok PR review
+      shell: bash
+      env:
+        XAI_API_KEY: ${{ inputs.api-key }}
+        GROK_MODEL: ${{ inputs.model }}
+        BASE_REF: ${{ inputs.base-ref }}
+        PR_BASE: ${{ github.base_ref }}
+      run: |
+        set -euo pipefail
+        BASE="${BASE_REF:-$PR_BASE}"
+        ARGS=(review --model "$GROK_MODEL")
+        if [ -n "$BASE" ]; then
+          git fetch --no-tags --depth=1 origin "$BASE" || true
+          ARGS+=(--base "origin/$BASE")
+        fi
+        if [ -z "$XAI_API_KEY" ]; then
+          echo "::notice::No api-key input; running grok-pr in --mock mode."
+          ARGS+=(--mock)
+        fi
+        grok-pr "${ARGS[@]}" | tee grok-review.md
+        cat grok-review.md >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Comment on PR
+      if: ${{ inputs.comment == 'true' && github.event_name == 'pull_request' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+      run: |
+        if command -v gh >/dev/null 2>&1 && [ -n "$GH_TOKEN" ]; then
+          gh pr comment "${{ github.event.pull_request.number }}" \
+            --body-file grok-review.md || \
+            echo "::warning::Could not post PR comment (check pull-requests: write permission)."
+        else
+          echo "::notice::gh CLI or token unavailable; review is in the step summary."
+        fi
