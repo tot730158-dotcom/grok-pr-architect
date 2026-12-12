@@ -157,6 +157,15 @@ With **Grok for Builders** support, the roadmap is:
 4. **Review quality evals** — a public benchmark of seeded-bug PRs to measure
    precision/recall per model and keep prompts honest.
 
+## Related tools
+
+Hosted versions of related developer tools on Apify:
+
+- [Grok PR Review](https://apify.com/ttt_823/grok-pr-review) — hosted API version of this project's PR review, no local install needed.
+- [AI Readiness & llms.txt Fix Kit](https://apify.com/ttt_823/ai-readiness-llms-fix-kit) — audits a domain for AI-crawler readiness and generates llms.txt / robots.txt fixes.
+- [Pricing & Changelog Monitor](https://apify.com/ttt_823/pricing-changelog-monitor) — watches pricing and changelog pages for changes across a watchlist.
+- [Docs to RAG Chunks](https://apify.com/ttt_823/docs-to-rag-chunks) — turns documentation pages into heading-aware chunks for RAG ingestion.
+
 ## License
 
 [MIT](LICENSE) © tot730158-dotcom
